@@ -68,3 +68,56 @@ test('PWA, limbi, transcriere pe felii, export, offline', { timeout: 240000 }, a
     assert.deepEqual(errs, []);
   } finally { await browser.close(); srv.close(); }
 });
+
+test('lot de fișiere: transcriere pe rând, stări, reluare fără refacere, .zip cu toate transcrierile', { timeout: 240000 }, async () => {
+  for (const [n, d] of [['b1', 40], ['b2', 55], ['b3', 30]]) {
+    cp.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', `aevalsrc=0.3*sin(2*PI*220*t)*(0.5+0.5*sin(2*PI*3*t)):s=44100:d=${d}`, '-ac', '1', '-b:a', '64k', path.join(tmp, n + '.mp3')]);
+  }
+  const srv = await serve(site, 0), base = 'http://127.0.0.1:' + srv.address().port + '/index.html';
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
+  try {
+    const ctx = await browser.newContext({ locale: 'ro-RO', acceptDownloads: true });
+    await ctx.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ status: 200, body: MOCK, headers: { 'content-type': 'text/javascript', 'access-control-allow-origin': '*' } }));
+    const pg = await ctx.newPage(); const errs = [];
+    pg.on('pageerror', e => errs.push(String(e)));
+    await pg.goto(base);
+    assert.equal(await pg.locator('#qbox').isHidden(), true, 'fără lot, cutia e ascunsă');
+    await pg.setInputFiles('#file', path.join(tmp, 'b1.mp3'));
+    assert.equal(await pg.locator('#qbox').isHidden(), true, 'un singur fișier = fluxul vechi');
+    await pg.setInputFiles('#file', ['b1', 'b2', 'b3'].map(n => path.join(tmp, n + '.mp3')));
+    assert.equal(await pg.locator('#queue li').count(), 3);
+    assert.match(await pg.locator('#gob').innerText(), /Pornește lotul \(3 fișiere\)/);
+    assert.equal(await pg.locator('#queue li').first().locator('.qs').innerText(), 'în așteptare');
+    await pg.click('#gob');
+    const st = await status(pg, t => t.startsWith('Lot terminat') || t.startsWith('Eroare'));
+    assert.match(st, /^Lot terminat: 3 gata, 0 cu eroare/, st);
+    const labs = await pg.locator('#queue .qs').allInnerTexts();
+    assert.equal(labs.length, 3); assert.ok(labs.every(t => /^gata \(\d+ segmente\)$/.test(t)), JSON.stringify(labs));
+    assert.equal(await pg.locator('#bprog').isHidden(), true);
+    const callsAfter = await pg.evaluate(() => window.__calls.length);
+    assert.ok(callsAfter >= 3);
+    // a doua rulare: fișierele gata se sar (motorul nu mai e apelat)
+    await pg.click('#queue li:first-child button');
+    await pg.click('#gob');
+    await status(pg, t => t.startsWith('Lot terminat'));
+    assert.equal(await pg.evaluate(() => window.__calls.length), callsAfter, 'fișierele gata nu se retranscriu');
+    // un fișier din listă se poate verifica și exporta separat
+    await pg.click('#queue li:nth-child(2) button');
+    assert.ok(await pg.locator('.seg').count() >= 2);
+    // zip cu toate transcrierile
+    for (const fmt of ['srt', 'docx']) {
+      await pg.selectOption('#zfmt', fmt);
+      const [d] = await Promise.all([pg.waitForEvent('download'), pg.click('#zipall')]);
+      assert.equal(d.suggestedFilename(), 'stenograma-lot.zip');
+      const buf = fs.readFileSync(await d.path());
+      const n = buf.readUInt16LE(buf.length - 22 + 10); assert.equal(n, 3);
+      const txt = buf.toString('latin1');
+      for (const b of ['b1', 'b2', 'b3']) assert.ok(txt.includes(b + '.' + fmt), b + '.' + fmt);
+    }
+    // schimbarea limbii actualizează lista
+    await pg.selectOption('#ui', 'en');
+    assert.match(await pg.locator('#gob').innerText(), /Start the batch \(3 files\)/);
+    assert.match(await pg.locator('#queue .qs').first().innerText(), /^done \(\d+ segments\)$/);
+    assert.deepEqual(errs, []);
+  } finally { await browser.close(); srv.close(); }
+});

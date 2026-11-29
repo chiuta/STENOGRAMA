@@ -729,6 +729,13 @@ button:focus-visible,select:focus-visible,[contenteditable]:focus-visible,#drop:
 .chk{display:flex;gap:.5rem;align-items:center;font-size:.95rem;margin:.5rem 0 0}
 .chk input{width:1.15rem;height:1.15rem}
 progress{width:100%;height:1rem;margin:.6rem 0 .2rem}
+#qbox h3{font-size:1rem;margin:.8rem 0 .2rem}
+#queue{list-style:none;margin:.4rem 0;padding:0;border:1px solid var(--bd);border-radius:.6rem;max-height:14rem;overflow:auto}
+#queue li{border-bottom:1px solid var(--bd)}#queue li:last-child{border-bottom:0}
+#queue button{width:100%;text-align:left;border:0;border-radius:0;display:flex;justify-content:space-between;gap:.6rem;background:transparent}
+#queue li.cur button{background:var(--cur)}
+#queue .qs{color:var(--mut);font-size:.85rem;white-space:nowrap}
+#queue .qs.er{color:var(--er)}
 #status{margin:.3rem 0;min-height:1.5rem}
 #status.er{color:var(--er)}
 .mut{color:var(--mut);font-size:.9rem}
@@ -764,8 +771,15 @@ dialog .bar{justify-content:flex-end}
 <b data-i18n="dropT"></b>
 <span class="mut" id="dropinfo" data-i18n="dropInfo"></span>
 </div>
-<input id="file" class="vh" type="file" accept="audio/*,video/mp4,video/webm,.mp3,.wav,.m4a,.ogg,.opus,.flac,.aac,.mp4,.mpeg,.mpga" data-i18n-aria="ariaFile">
+<input id="file" class="vh" type="file" multiple accept="audio/*,video/mp4,video/webm,.mp3,.wav,.m4a,.ogg,.opus,.flac,.aac,.mp4,.mpeg,.mpga" data-i18n-aria="ariaFile">
 <p id="finfo" class="mut" aria-live="polite"></p>
+<div id="qbox" hidden>
+<h3 id="qh" data-i18n="qH"></h3>
+<p class="mut" id="qhint"></p>
+<ul id="queue" data-i18n-aria="ariaQueue"></ul>
+<div class="bar"><button id="gob" class="pri" disabled></button></div>
+<progress id="bprog" max="1000" value="0" hidden data-i18n-aria="ariaBatch"></progress>
+</div>
 <audio id="player" controls hidden></audio>
 </section>
 
@@ -816,6 +830,10 @@ dialog .bar{justify-content:flex-end}
 <button id="dvtt" disabled>.vtt</button>
 <button id="ddocx" disabled>.docx</button>
 </div>
+<div class="bar" id="zbox" hidden>
+<label class="chk"><span data-i18n="zipFmt"></span> <select id="zfmt"><option value="txt">.txt</option><option value="srt">.srt</option><option value="vtt">.vtt</option><option value="docx">.docx</option></select></label>
+<button id="zipall" data-i18n="zipAll"></button>
+</div>
 </section>
 <p class="mut"><span data-i18n="foot1"></span> <a href="https://huggingface.co/docs/transformers.js" rel="noopener noreferrer" target="_blank">transformers.js</a> <span data-i18n="foot2"></span></p>
 </main>
@@ -848,7 +866,7 @@ stopping:"Se oprește după felia curentă… (progresul rămâne salvat)",analy
 tooBig:"Formatul acestui fișier trebuie decodat întreg în memorie, iar fișierul are {0}. Convertește-l în MP3 sau WAV (de ex. cu ffmpeg sau Audacity) și încearcă din nou.",
 noDur:"Nu am putut determina durata fișierului.",decFail:"Decodare eșuată la {0}",transc:"Se transcrie {0} – {1} din {2}…",progEta:"Gata {0}% ({1} din {2}). Timp rămas: ~{3}.",
 stopped:"Oprit la {0}. Poți continua mai târziu din același fișier.",done:"Gata: {0} segmente. Ascultă și corectează unde e nevoie, apoi exportă.",doneDrop:"Gata: {0} segmente ({1} fraze-fantomă sau repetiții eliminate). Ascultă și corectează unde e nevoie, apoi exportă.",
-partQ:"Există o transcriere parțială{0}. Ce vrei să faci?",partUntil:" până la {0}",restart:"Începe de la zero",cont:"Continuă de acolo",finfo:"{0} — {1}, durată {2}",docTitle:"Transcriere: {0}",uH:"h",uM:"min",uS:"s"},
+partQ:"Există o transcriere parțială{0}. Ce vrei să faci?",partUntil:" până la {0}",restart:"Începe de la zero",cont:"Continuă de acolo",finfo:"{0} — {1}, durată {2}",docTitle:"Transcriere: {0}",uH:"h",uM:"min",uS:"s",qH:"Lot de fișiere",qHint:"Ai ales {0} fișiere. Apasă pe un fișier ca să-i vezi sau să-i exporți transcrierea.",gob:"Pornește lotul ({0} fișiere)",qWait:"în așteptare",qRun:"se transcrie…",qDone:"gata ({0} segmente)",qStop:"oprit",qErr:"eroare",bPre:"Fișier {0} din {1}: ",bDone:"Lot terminat: {0} gata, {1} cu eroare. Apasă pe un fișier din listă ca să-l verifici sau descarcă totul într-un .zip.",bStopped:"Lot oprit după {0} din {1} fișiere. Progresul rămâne salvat: apasă din nou „Pornește lotul” ca să continui (fișierele gata se sar).",zipAll:"Descarcă lotul (.zip)",zipFmt:"Format în .zip",zipNone:"Nu există nicio transcriere salvată pentru fișierele din lot.",ariaQueue:"Fișierele din lot",ariaBatch:"Progresul lotului"},
 en:{sub:"Transcribe long audio right in your browser. Your file never leaves your device; only the Whisper model is downloaded, once.",
 h1a:"1. Audio file",dropT:"Choose or drop an audio file here",dropInfo:"MP3 and WAV are read in pieces (practically unlimited length). Other formats (M4A, OGG/Opus, MP4, FLAC) are decoded whole and work well up to ~90 minutes.",
 h2a:"2. Settings",lblModel:"Model",mTiny:"Fast — tiny (~40 MB, low quality)",mBase:"Balanced — base (~80 MB)",mSmall:"Good — small (~250 MB, recommended)",mTurbo:"Very good — large-v3-turbo (~0.8 GB, WebGPU only)",
@@ -869,7 +887,7 @@ stopping:"Stopping after the current slice… (progress stays saved)",analyzing:
 tooBig:"This file format must be decoded whole in memory, and the file is {0}. Convert it to MP3 or WAV (e.g. with ffmpeg or Audacity) and try again.",
 noDur:"Could not determine the file duration.",decFail:"Decoding failed at {0}",transc:"Transcribing {0} – {1} of {2}…",progEta:"Done {0}% ({1} of {2}). Time left: ~{3}.",
 stopped:"Stopped at {0}. You can continue later from the same file.",done:"Done: {0} segments. Listen and correct where needed, then export.",doneDrop:"Done: {0} segments ({1} ghost phrases or repetitions removed). Listen and correct where needed, then export.",
-partQ:"A partial transcript exists{0}. What do you want to do?",partUntil:" up to {0}",restart:"Start over",cont:"Continue from there",finfo:"{0} — {1}, duration {2}",docTitle:"Transcript: {0}",uH:"h",uM:"min",uS:"s"},
+partQ:"A partial transcript exists{0}. What do you want to do?",partUntil:" up to {0}",restart:"Start over",cont:"Continue from there",finfo:"{0} — {1}, duration {2}",docTitle:"Transcript: {0}",uH:"h",uM:"min",uS:"s",qH:"File batch",qHint:"You chose {0} files. Click a file to view or export its transcript.",gob:"Start the batch ({0} files)",qWait:"waiting",qRun:"transcribing…",qDone:"done ({0} segments)",qStop:"stopped",qErr:"error",bPre:"File {0} of {1}: ",bDone:"Batch finished: {0} done, {1} with errors. Click a file in the list to check it, or download everything as a .zip.",bStopped:"Batch stopped after {0} of {1} files. Progress stays saved: press “Start the batch” again to continue (finished files are skipped).",zipAll:"Download the batch (.zip)",zipFmt:"Format inside the .zip",zipNone:"No saved transcript exists for the files in the batch.",ariaQueue:"Files in the batch",ariaBatch:"Batch progress"},
 fr:{sub:"Transcription de longs fichiers audio, directement dans le navigateur. Votre fichier ne quitte pas votre appareil ; seul le modèle Whisper est téléchargé, une seule fois.",
 h1a:"1. Fichier audio",dropT:"Choisissez ou déposez ici un fichier audio",dropInfo:"Les MP3 et WAV sont lus par morceaux (durée pratiquement illimitée). Les autres formats (M4A, OGG/Opus, MP4, FLAC) sont décodés en entier et fonctionnent bien jusqu’à ~90 minutes.",
 h2a:"2. Réglages",lblModel:"Modèle",mTiny:"Rapide — tiny (~40 Mo, qualité faible)",mBase:"Équilibré — base (~80 Mo)",mSmall:"Bon — small (~250 Mo, recommandé)",mTurbo:"Très bon — large-v3-turbo (~0,8 Go, WebGPU uniquement)",
@@ -890,7 +908,7 @@ stopping:"Arrêt après la tranche en cours… (la progression reste enregistré
 tooBig:"Ce format doit être décodé en entier en mémoire, et le fichier fait {0}. Convertissez-le en MP3 ou WAV (p. ex. avec ffmpeg ou Audacity) et réessayez.",
 noDur:"Impossible de déterminer la durée du fichier.",decFail:"Échec du décodage à {0}",transc:"Transcription de {0} – {1} sur {2}…",progEta:"Terminé à {0} % ({1} sur {2}). Temps restant : ~{3}.",
 stopped:"Arrêté à {0}. Vous pourrez continuer plus tard avec le même fichier.",done:"Terminé : {0} segments. Écoutez et corrigez si nécessaire, puis exportez.",doneDrop:"Terminé : {0} segments ({1} phrases fantômes ou répétitions supprimées). Écoutez et corrigez si nécessaire, puis exportez.",
-partQ:"Une transcription partielle existe{0}. Que voulez-vous faire ?",partUntil:" jusqu’à {0}",restart:"Recommencer",cont:"Continuer à partir de là",finfo:"{0} — {1}, durée {2}",docTitle:"Transcription : {0}",uH:"h",uM:"min",uS:"s"},
+partQ:"Une transcription partielle existe{0}. Que voulez-vous faire ?",partUntil:" jusqu’à {0}",restart:"Recommencer",cont:"Continuer à partir de là",finfo:"{0} — {1}, durée {2}",docTitle:"Transcription : {0}",uH:"h",uM:"min",uS:"s",qH:"Lot de fichiers",qHint:"Vous avez choisi {0} fichiers. Cliquez sur un fichier pour voir ou exporter sa transcription.",gob:"Lancer le lot ({0} fichiers)",qWait:"en attente",qRun:"transcription…",qDone:"terminé ({0} segments)",qStop:"arrêté",qErr:"erreur",bPre:"Fichier {0} sur {1} : ",bDone:"Lot terminé : {0} réussis, {1} en erreur. Cliquez sur un fichier de la liste pour le vérifier, ou téléchargez tout dans un .zip.",bStopped:"Lot arrêté après {0} fichiers sur {1}. La progression reste enregistrée : appuyez de nouveau sur « Lancer le lot » pour continuer (les fichiers terminés sont ignorés).",zipAll:"Télécharger le lot (.zip)",zipFmt:"Format dans le .zip",zipNone:"Aucune transcription enregistrée pour les fichiers du lot.",ariaQueue:"Fichiers du lot",ariaBatch:"Progression du lot"},
 de:{sub:"Lange Audiodateien direkt im Browser transkribieren. Ihre Datei verlässt das Gerät nicht; nur das Whisper-Modell wird einmalig heruntergeladen.",
 h1a:"1. Audiodatei",dropT:"Audiodatei auswählen oder hierher ziehen",dropInfo:"MP3 und WAV werden stückweise gelesen (praktisch unbegrenzte Länge). Andere Formate (M4A, OGG/Opus, MP4, FLAC) werden vollständig dekodiert und funktionieren bis etwa 90 Minuten gut.",
 h2a:"2. Einstellungen",lblModel:"Modell",mTiny:"Schnell — tiny (~40 MB, geringe Qualität)",mBase:"Ausgewogen — base (~80 MB)",mSmall:"Gut — small (~250 MB, empfohlen)",mTurbo:"Sehr gut — large-v3-turbo (~0,8 GB, nur mit WebGPU)",
@@ -911,7 +929,7 @@ stopping:"Stopp nach dem aktuellen Abschnitt… (Fortschritt bleibt gespeichert)
 tooBig:"Dieses Dateiformat muss vollständig im Speicher dekodiert werden, und die Datei ist {0} groß. Wandeln Sie sie in MP3 oder WAV um (z. B. mit ffmpeg oder Audacity) und versuchen Sie es erneut.",
 noDur:"Die Dauer der Datei konnte nicht ermittelt werden.",decFail:"Dekodierung bei {0} fehlgeschlagen",transc:"Transkribiere {0} – {1} von {2}…",progEta:"{0} % erledigt ({1} von {2}). Verbleibende Zeit: ~{3}.",
 stopped:"Bei {0} gestoppt. Sie können später mit derselben Datei fortfahren.",done:"Fertig: {0} Segmente. Anhören, bei Bedarf korrigieren, dann exportieren.",doneDrop:"Fertig: {0} Segmente ({1} Geisterphrasen oder Wiederholungen entfernt). Anhören, bei Bedarf korrigieren, dann exportieren.",
-partQ:"Es gibt ein Teiltranskript{0}. Was möchten Sie tun?",partUntil:" bis {0}",restart:"Neu beginnen",cont:"Dort fortsetzen",finfo:"{0} — {1}, Dauer {2}",docTitle:"Transkript: {0}",uH:"Std.",uM:"Min.",uS:"Sek."},
+partQ:"Es gibt ein Teiltranskript{0}. Was möchten Sie tun?",partUntil:" bis {0}",restart:"Neu beginnen",cont:"Dort fortsetzen",finfo:"{0} — {1}, Dauer {2}",docTitle:"Transkript: {0}",uH:"Std.",uM:"Min.",uS:"Sek.",qH:"Dateistapel",qHint:"Du hast {0} Dateien gewählt. Klicke auf eine Datei, um ihr Transkript anzusehen oder zu exportieren.",gob:"Stapel starten ({0} Dateien)",qWait:"wartet",qRun:"wird transkribiert…",qDone:"fertig ({0} Segmente)",qStop:"angehalten",qErr:"Fehler",bPre:"Datei {0} von {1}: ",bDone:"Stapel beendet: {0} fertig, {1} mit Fehlern. Klicke auf eine Datei in der Liste, um sie zu prüfen, oder lade alles als .zip herunter.",bStopped:"Stapel nach {0} von {1} Dateien angehalten. Der Fortschritt bleibt gespeichert: Drücke erneut auf „Stapel starten“, um fortzufahren (fertige Dateien werden übersprungen).",zipAll:"Stapel herunterladen (.zip)",zipFmt:"Format im .zip",zipNone:"Für die Dateien im Stapel ist kein Transkript gespeichert.",ariaQueue:"Dateien im Stapel",ariaBatch:"Stapelfortschritt"},
 es:{sub:"Transcripción de audios largos directamente en el navegador. Tu archivo no sale del dispositivo; solo el modelo Whisper se descarga, una sola vez.",
 h1a:"1. Archivo de audio",dropT:"Elige o arrastra aquí un archivo de audio",dropInfo:"MP3 y WAV se leen por partes (duración prácticamente ilimitada). Otros formatos (M4A, OGG/Opus, MP4, FLAC) se decodifican enteros y funcionan bien hasta ~90 minutos.",
 h2a:"2. Ajustes",lblModel:"Modelo",mTiny:"Rápido — tiny (~40 MB, calidad baja)",mBase:"Equilibrado — base (~80 MB)",mSmall:"Bueno — small (~250 MB, recomendado)",mTurbo:"Muy bueno — large-v3-turbo (~0,8 GB, solo con WebGPU)",
@@ -932,7 +950,7 @@ stopping:"Deteniendo tras el tramo actual… (el progreso queda guardado)",analy
 tooBig:"Este formato debe decodificarse entero en memoria y el archivo pesa {0}. Conviértelo a MP3 o WAV (p. ej. con ffmpeg o Audacity) e inténtalo de nuevo.",
 noDur:"No se pudo determinar la duración del archivo.",decFail:"Falló la decodificación en {0}",transc:"Transcribiendo {0} – {1} de {2}…",progEta:"Completado {0} % ({1} de {2}). Tiempo restante: ~{3}.",
 stopped:"Detenido en {0}. Puedes continuar más tarde con el mismo archivo.",done:"Listo: {0} segmentos. Escucha y corrige donde haga falta, luego exporta.",doneDrop:"Listo: {0} segmentos ({1} frases fantasma o repeticiones eliminadas). Escucha y corrige donde haga falta, luego exporta.",
-partQ:"Existe una transcripción parcial{0}. ¿Qué quieres hacer?",partUntil:" hasta {0}",restart:"Empezar de nuevo",cont:"Continuar desde ahí",finfo:"{0} — {1}, duración {2}",docTitle:"Transcripción: {0}",uH:"h",uM:"min",uS:"s"},
+partQ:"Existe una transcripción parcial{0}. ¿Qué quieres hacer?",partUntil:" hasta {0}",restart:"Empezar de nuevo",cont:"Continuar desde ahí",finfo:"{0} — {1}, duración {2}",docTitle:"Transcripción: {0}",uH:"h",uM:"min",uS:"s",qH:"Lote de archivos",qHint:"Has elegido {0} archivos. Pulsa un archivo para ver o exportar su transcripción.",gob:"Iniciar el lote ({0} archivos)",qWait:"en espera",qRun:"transcribiendo…",qDone:"listo ({0} segmentos)",qStop:"detenido",qErr:"error",bPre:"Archivo {0} de {1}: ",bDone:"Lote terminado: {0} listos, {1} con error. Pulsa un archivo de la lista para revisarlo o descarga todo en un .zip.",bStopped:"Lote detenido tras {0} de {1} archivos. El progreso queda guardado: pulsa de nuevo «Iniciar el lote» para continuar (los archivos terminados se omiten).",zipAll:"Descargar el lote (.zip)",zipFmt:"Formato dentro del .zip",zipNone:"No hay ninguna transcripción guardada para los archivos del lote.",ariaQueue:"Archivos del lote",ariaBatch:"Progreso del lote"},
 it:{sub:"Trascrizione di audio lunghi direttamente nel browser. Il file non lascia il dispositivo; solo il modello Whisper viene scaricato, una volta sola.",
 h1a:"1. File audio",dropT:"Scegli o trascina qui un file audio",dropInfo:"MP3 e WAV vengono letti a blocchi (durata praticamente illimitata). Gli altri formati (M4A, OGG/Opus, MP4, FLAC) vengono decodificati interi e funzionano bene fino a ~90 minuti.",
 h2a:"2. Impostazioni",lblModel:"Modello",mTiny:"Veloce — tiny (~40 MB, qualità bassa)",mBase:"Equilibrato — base (~80 MB)",mSmall:"Buono — small (~250 MB, consigliato)",mTurbo:"Ottimo — large-v3-turbo (~0,8 GB, solo con WebGPU)",
@@ -953,7 +971,7 @@ stopping:"Arresto dopo la porzione corrente… (l’avanzamento resta salvato)",
 tooBig:"Questo formato va decodificato intero in memoria e il file pesa {0}. Convertilo in MP3 o WAV (es. con ffmpeg o Audacity) e riprova.",
 noDur:"Impossibile determinare la durata del file.",decFail:"Decodifica non riuscita a {0}",transc:"Trascrizione di {0} – {1} su {2}…",progEta:"Completato {0}% ({1} su {2}). Tempo rimanente: ~{3}.",
 stopped:"Fermato a {0}. Potrai continuare più tardi con lo stesso file.",done:"Fatto: {0} segmenti. Ascolta e correggi dove serve, poi esporta.",doneDrop:"Fatto: {0} segmenti ({1} frasi fantasma o ripetizioni rimosse). Ascolta e correggi dove serve, poi esporta.",
-partQ:"Esiste una trascrizione parziale{0}. Cosa vuoi fare?",partUntil:" fino a {0}",restart:"Ricomincia da capo",cont:"Continua da lì",finfo:"{0} — {1}, durata {2}",docTitle:"Trascrizione: {0}",uH:"h",uM:"min",uS:"s"},
+partQ:"Esiste una trascrizione parziale{0}. Cosa vuoi fare?",partUntil:" fino a {0}",restart:"Ricomincia da capo",cont:"Continua da lì",finfo:"{0} — {1}, durata {2}",docTitle:"Trascrizione: {0}",uH:"h",uM:"min",uS:"s",qH:"Lotto di file",qHint:"Hai scelto {0} file. Fai clic su un file per vederne o esportarne la trascrizione.",gob:"Avvia il lotto ({0} file)",qWait:"in attesa",qRun:"trascrizione…",qDone:"fatto ({0} segmenti)",qStop:"interrotto",qErr:"errore",bPre:"File {0} di {1}: ",bDone:"Lotto terminato: {0} completati, {1} con errori. Fai clic su un file dell'elenco per controllarlo, oppure scarica tutto in un .zip.",bStopped:"Lotto interrotto dopo {0} file su {1}. I progressi restano salvati: premi di nuovo «Avvia il lotto» per continuare (i file completati vengono saltati).",zipAll:"Scarica il lotto (.zip)",zipFmt:"Formato nel .zip",zipNone:"Nessuna trascrizione salvata per i file del lotto.",ariaQueue:"File del lotto",ariaBatch:"Avanzamento del lotto"},
 hu:{sub:"Hosszú hangfelvételek átírása közvetlenül a böngészőben. A fájl nem hagyja el az eszközt; csak a Whisper modell töltődik le, egyszer.",
 h1a:"1. Hangfájl",dropT:"Válassz vagy húzz ide egy hangfájlt",dropInfo:"Az MP3 és a WAV darabonként olvasódik (gyakorlatilag korlátlan hosszúságig). A többi formátum (M4A, OGG/Opus, MP4, FLAC) egészben dekódolódik, kb. 90 percig jól működik.",
 h2a:"2. Beállítások",lblModel:"Modell",mTiny:"Gyors — tiny (~40 MB, gyenge minőség)",mBase:"Kiegyensúlyozott — base (~80 MB)",mSmall:"Jó — small (~250 MB, ajánlott)",mTurbo:"Nagyon jó — large-v3-turbo (~0,8 GB, csak WebGPU-val)",
@@ -974,7 +992,7 @@ stopping:"Leállítás az aktuális szelet után… (az előrehaladás mentve ma
 tooBig:"Ezt a formátumot egészben kell dekódolni a memóriában, a fájl pedig {0}. Alakítsd MP3-má vagy WAV-vá (pl. ffmpeg-gel vagy Audacityvel), és próbáld újra.",
 noDur:"A fájl hosszát nem sikerült megállapítani.",decFail:"A dekódolás sikertelen itt: {0}",transc:"Átírás: {0} – {1} / {2}…",progEta:"Kész: {0}% ({1} / {2}). Hátralévő idő: ~{3}.",
 stopped:"Leállítva itt: {0}. Később folytathatod ugyanezzel a fájllal.",done:"Kész: {0} szakasz. Hallgasd meg és javítsd, ahol kell, majd exportálj.",doneDrop:"Kész: {0} szakasz ({1} szellemmondat vagy ismétlés eltávolítva). Hallgasd meg és javítsd, ahol kell, majd exportálj.",
-partQ:"Van részleges átirat{0}. Mit szeretnél tenni?",partUntil:" eddig: {0}",restart:"Újrakezdés",cont:"Folytatás onnan",finfo:"{0} — {1}, hossz: {2}",docTitle:"Átirat: {0}",uH:"ó",uM:"p",uS:"mp"}
+partQ:"Van részleges átirat{0}. Mit szeretnél tenni?",partUntil:" eddig: {0}",restart:"Újrakezdés",cont:"Folytatás onnan",finfo:"{0} — {1}, hossz: {2}",docTitle:"Átirat: {0}",uH:"ó",uM:"p",uS:"mp",qH:"Fájlköteg",qHint:"{0} fájlt választottál. Kattints egy fájlra az átirata megtekintéséhez vagy exportálásához.",gob:"Köteg indítása ({0} fájl)",qWait:"várakozik",qRun:"átírás folyamatban…",qDone:"kész ({0} szegmens)",qStop:"megállítva",qErr:"hiba",bPre:"{0}. fájl, összesen {1}: ",bDone:"A köteg kész: {0} sikeres, {1} hibás. Kattints egy fájlra a listában az ellenőrzéshez, vagy tölts le mindent egy .zip-ben.",bStopped:"A köteg megállt {1} fájlból {0} után. Az előrehaladás mentve marad: nyomd meg újra a „Köteg indítása” gombot a folytatáshoz (a kész fájlokat kihagyja).",zipAll:"Köteg letöltése (.zip)",zipFmt:"Formátum a .zip-ben",zipNone:"A köteg fájljaihoz nincs mentett átirat.",ariaQueue:"A köteg fájljai",ariaBatch:"A köteg előrehaladása"}
 };
 const WLANG={ro:'romanian',en:'english',fr:'french',de:'german',es:'spanish',it:'italian',hu:'hungarian'};
 
@@ -1234,10 +1252,10 @@ function buildDocx(segs,title,withTs){
 /* ===== Interfața ===== */
 if(typeof document!=='undefined'){(function(){
 const $=id=>document.getElementById(id);
-const S={file:null,src:null,segs:[],dur:0,running:false,cancel:false,asr:null,asrKey:'',dev:'wasm',url:null,tf:null,gpuOK:null,rows:[],curIdx:-1};
+const S={file:null,src:null,segs:[],dur:0,running:false,cancel:false,asr:null,asrKey:'',dev:'wasm',url:null,tf:null,gpuOK:null,rows:[],curIdx:-1,queue:[],qi:0,pre:''};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-function msg(t,err){const s=$('status');s.textContent=t;s.className=err?'er':''}
+function msg(t,err){const s=$('status');s.textContent=(S.pre||'')+t;s.className=err?'er':''}
 function ask(q,labels){
  return new Promise(res=>{
   const d=$('dlg'),b=$('dlgb');$('dlgq').textContent=q;b.textContent='';
@@ -1284,6 +1302,7 @@ function applyLang(){
  document.querySelectorAll('[data-i18n-aria]').forEach(e=>{e.setAttribute('aria-label',tr(e.getAttribute('data-i18n-aria')))});
  document.title='STENOGRAMA — '+tr('h3a').replace(/^\d+\.\s*/,'');
  updDev();if(S.file)$('finfo').textContent=S.dur?tr('finfo',S.file.name,fmtMB(S.file.size),fmtDur(S.dur)):S.file.name+' — '+fmtMB(S.file.size);
+ renderQueue();
  S.rows.forEach((r,i)=>{if(r&&S.segs[i]){r.querySelector('.ts').title=tr('tsTitle');r.querySelector('.tx').setAttribute('aria-label',tr('segAria',fmtT(S.segs[i].s)))}});
  upd();
 }
@@ -1296,11 +1315,12 @@ drop.onclick=()=>$('file').click();
 drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('on')}));
-drop.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)setFile(f)});
-$('file').onchange=e=>{if(e.target.files[0])setFile(e.target.files[0])};
-function fkey(){return 'stenograma:t:'+S.file.name+'|'+S.file.size+'|'+S.file.lastModified}
-function setFile(f){
- if(S.running)return;
+drop.addEventListener('drop',e=>{const l=e.dataTransfer&&e.dataTransfer.files;if(l&&l.length)setFiles(Array.prototype.slice.call(l))});
+$('file').onchange=e=>{const l=e.target.files;if(l&&l.length)setFiles(Array.prototype.slice.call(l))};
+function fkeyOf(f){return 'stenograma:t:'+f.name+'|'+f.size+'|'+f.lastModified}
+function fkey(){return fkeyOf(S.file)}
+function setFile(f,force){
+ if(S.running&&!force)return;
  S.file=f;S.src=null;S.dur=0;
  if(S.url)URL.revokeObjectURL(S.url);
  S.url=URL.createObjectURL(f);const p=$('player');p.src=S.url;p.hidden=false;
@@ -1311,6 +1331,28 @@ function setFile(f){
  if(sv){try{const o=JSON.parse(sv);if(o.segs&&o.segs.length){S.segs=o.segs;renderAll();msg(tr('savedPartial',fmtT(o.done||0)))}}catch(e){}}
  else msg(tr('fileLoaded'));
  $('errbox').hidden=true;
+}
+
+/* lot de fișiere */
+function setFiles(list){
+ if(S.running||!list.length)return;
+ S.queue=list.map(f=>({f:f,st:'wait',n:0}));S.qi=0;
+ setFile(list[0]);renderQueue();
+}
+function qLabel(q){return q.st==='done'?tr('qDone',q.n):q.st==='run'?tr('qRun'):q.st==='stop'?tr('qStop'):q.st==='err'?tr('qErr'):tr('qWait')}
+function renderQueue(){
+ const n=S.queue.length,box=$('qbox');box.hidden=n<2;$('zbox').hidden=n<2;
+ const ul=$('queue');ul.textContent='';
+ if(n<2){$('gob').disabled=true;return}
+ $('qhint').textContent=tr('qHint',n);
+ $('gob').textContent=tr('gob',n);$('gob').disabled=S.running;
+ S.queue.forEach((q,i)=>{
+  const li=document.createElement('li'),b=document.createElement('button'),a=document.createElement('span'),c=document.createElement('span');
+  a.textContent=(i+1)+'. '+q.f.name;c.className='qs'+(q.st==='err'?' er':'');c.textContent=qLabel(q);
+  b.append(a,c);b.disabled=S.running;if(i===S.qi){li.className='cur';b.setAttribute('aria-current','true')}
+  b.onclick=()=>{if(S.running)return;S.qi=i;setFile(q.f);renderQueue()};
+  li.appendChild(b);ul.appendChild(li);
+ });
 }
 
 /* listă segmente */
@@ -1333,7 +1375,7 @@ let saveT=null;
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,600)}
 function saveNow(){
  if(!S.file)return;
- const s=JSON.stringify({segs:S.segs,done:S.done||0});
+ const s=JSON.stringify({segs:S.segs,done:S.done||0,dur:S.dur||0});
  if(s.length<3e6)store.set(fkey(),s);
 }
 $('player').addEventListener('timeupdate',()=>{
@@ -1395,22 +1437,12 @@ async function lock(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLoc
 document.addEventListener('visibilitychange',()=>{if(S.running&&document.visibilityState==='visible')lock()});
 window.addEventListener('beforeunload',e=>{if(S.running){e.preventDefault();e.returnValue=''}});
 
-function busy(b){S.running=b;$('go').disabled=b||!S.file;$('stop').disabled=!b;$('model').disabled=b;$('lang').disabled=b;$('file').disabled=b;$('prog').hidden=!b&&$('prog').value===0;upd()}
+function busy(b){S.running=b;$('go').disabled=b||!S.file;$('stop').disabled=!b;$('model').disabled=b;$('lang').disabled=b;$('file').disabled=b;$('prog').hidden=!b&&$('prog').value===0;$('gob').disabled=b||S.queue.length<2;if(!b)$('bprog').hidden=true;renderQueue();upd()}
 $('stop').onclick=()=>{S.cancel=true;$('stop').disabled=true;msg(tr('stopping'))};
 
-$('go').onclick=async()=>{
- if(S.running||!S.file)return;
- $('errbox').hidden=true;
- const mk=$('model').value,lang=$('lang').value,filt=$('hallu').checked;
- let pos=0;
- if(S.segs.length){
-  const done=(()=>{try{return JSON.parse(store.get(fkey())||'{}').done||0}catch(e){return 0}})();
-  const k=await ask(tr('partQ',done?tr('partUntil',fmtT(done)):''),[tr('restart'),tr('cont')]);
-  if(k===1&&done>0)pos=done;else{resetList();store.del(fkey())}
- }
- busy(true);S.cancel=false;await lock();
- $('prog').hidden=false;$('prog').value=0;
+async function runFile(pos,mk,lang,filt,onFrac){
  try{
+  $('prog').hidden=false;$('prog').value=0;
   msg(tr('analyzing'));
   if(!S.src)S.src=await openSource(S.file,msg);
   const dur=S.dur=S.src.duration;
@@ -1441,14 +1473,71 @@ $('go').onclick=async()=>{
    const adv=cut/SR;pos=Math.max(pos+1,sliceStart+adv);
    S.done=Math.min(pos,dur);saveNow();
    const frac=Math.min(1,pos/dur),el=(performance.now()-t0)/1000,rate=(pos-p0)/Math.max(0.1,el);
-   $('prog').value=Math.round(frac*1000);
+   $('prog').value=Math.round(frac*1000);if(onFrac)onFrac(frac);
    if(rate>0&&!isLast)msg(tr('progEta',Math.round(frac*100),fmtT(pos),fmtT(dur),fmtDur((dur-pos)/rate)));
    await new Promise(r=>setTimeout(r));
   }
-  if(S.cancel){msg(tr('stopped',fmtT(S.done)))}
-  else{S.done=dur;saveNow();$('prog').value=1000;msg(dropped?tr('doneDrop',S.segs.length,dropped):tr('done',S.segs.length))}
- }catch(e){showErr(e,'pos='+pos+', model='+mk+', lang='+lang)}
+  if(S.cancel){msg(tr('stopped',fmtT(S.done)));return 'stopped'}
+  S.done=dur;saveNow();$('prog').value=1000;if(onFrac)onFrac(1);msg(dropped?tr('doneDrop',S.segs.length,dropped):tr('done',S.segs.length));return 'done';
+ }catch(e){showErr(e,'pos='+pos+', model='+mk+', lang='+lang);return 'error'}
+}
+$('go').onclick=async()=>{
+ if(S.running||!S.file)return;
+ $('errbox').hidden=true;
+ const mk=$('model').value,lang=$('lang').value,filt=$('hallu').checked;
+ let pos=0;
+ if(S.segs.length){
+  const done=(()=>{try{return JSON.parse(store.get(fkey())||'{}').done||0}catch(e){return 0}})();
+  const k=await ask(tr('partQ',done?tr('partUntil',fmtT(done)):''),[tr('restart'),tr('cont')]);
+  if(k===1&&done>0)pos=done;else{resetList();store.del(fkey())}
+ }
+ busy(true);S.cancel=false;S.pre='';await lock();
+ try{const r=await runFile(pos,mk,lang,filt,null);const q=S.queue[S.qi];if(q&&q.f===S.file){q.st=r==='done'?'done':r==='stopped'?'stop':'err';q.n=S.segs.length}}
  finally{try{wl&&wl.release()}catch(_){}wl=null;busy(false)}
+};
+/* lot: transcrie pe rând fișierele din listă, începând de la cel ales; cele deja gata se sar, cele pornite se continuă */
+$('gob').onclick=async()=>{
+ if(S.running||S.queue.length<2)return;
+ $('errbox').hidden=true;
+ const mk=$('model').value,lang=$('lang').value,filt=$('hallu').checked,q=S.queue,n=q.length,first=S.qi;
+ let ok=0,bad=0,stopped=false;
+ busy(true);S.cancel=false;await lock();
+ $('bprog').hidden=false;$('bprog').value=0;
+ try{
+  for(let i=first;i<n;i++){
+   if(S.cancel){stopped=true;break}
+   S.qi=i;setFile(q[i].f,true);
+   let o={};try{o=JSON.parse(store.get(fkey())||'{}')||{}}catch(e){o={}}
+   if(S.segs.length&&o.dur>0&&o.done>=o.dur-0.2){q[i].st='done';q[i].n=S.segs.length;ok++;$('bprog').value=Math.round(1000*(i-first+1)/(n-first));renderQueue();continue}
+   const pos=S.segs.length&&o.done>0?o.done:0;
+   if(S.segs.length&&!pos){resetList();store.del(fkey())}
+   q[i].st='run';renderQueue();S.pre=tr('bPre',i+1,n);
+   const r=await runFile(pos,mk,lang,filt,f=>{$('bprog').value=Math.round(1000*(i-first+f)/(n-first))});
+   q[i].n=S.segs.length;
+   if(r==='done'){q[i].st='done';ok++}else if(r==='stopped'){q[i].st='stop';stopped=true;break}else{q[i].st='err';bad++}
+   renderQueue();
+  }
+ }finally{try{wl&&wl.release()}catch(_){}wl=null;S.pre='';busy(false)}
+ if(stopped)msg(tr('bStopped',ok+bad,n));else{msg(tr('bDone',ok,bad),bad>0)}
+};
+function savedSegs(f){
+ if(S.file===f){saveNow();return S.segs.filter(g=>g.t.trim())}
+ try{const o=JSON.parse(store.get(fkeyOf(f))||'null');return o&&o.segs?o.segs.filter(g=>g.t&&g.t.trim()):[]}catch(e){return[]}
+}
+function uniqName(base,used){let n=base,k=2;while(used[n]){n=base+' ('+k+')';k++}used[n]=1;return n}
+$('zipall').onclick=()=>{
+ const fmt=$('zfmt').value,files=[],used={},ts=$('withts').checked;
+ S.queue.forEach(q=>{
+  const sg=savedSegs(q.f);if(!sg.length)return;
+  const base=q.f.name.replace(/\.[^.]+$/,'');
+  let data;
+  if(fmt==='srt')data=buildSrt(sg);else if(fmt==='vtt')data=buildVtt(sg);
+  else if(fmt==='docx'){files.push({name:uniqName(base,used)+'.docx',blob:buildDocx(sg,tr('docTitle',base),ts)});return}
+  else data=buildTxt(sg,ts);
+  files.push({name:uniqName(base,used)+'.'+fmt,data:data});
+ });
+ if(!files.length){msg(tr('zipNone'),true);return}
+ Promise.all(files.map(f=>f.blob?f.blob.arrayBuffer().then(b=>({name:f.name,data:new Uint8Array(b)})):Promise.resolve(f))).then(fs=>dl(zipStore(fs),'stenograma-lot.zip'));
 };
 
 /* export */
