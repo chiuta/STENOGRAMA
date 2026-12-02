@@ -62,4 +62,4 @@ Aplicația e în întregime în `index.html`; `sw.js` și `manifest.webmanifest`
 
 ## Licență
 
-MIT — vezi `LICENSE`.
+Apache-2.0 — vezi `LICENSE`.

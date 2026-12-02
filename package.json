@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Transcriere audio lungă, local în browser (Whisper). Un singur fișier HTML.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "engines": { "node": ">=24" },
   "scripts": {
     "test": "node --test \"tests/*.test.js\"",
