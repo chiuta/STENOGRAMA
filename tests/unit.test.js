@@ -98,3 +98,11 @@ test('CSP: fără unsafe-inline, fiecare script inline are hash-ul în script-sr
   for (const h of want) assert.ok(ss.includes(h), 'lipsește din CSP ' + h + ' (după orice modificare de script inline, recalculează hash-urile)');
   assert.equal((ss.match(/'sha256-/g) || []).length, new Set(want).size);
 });
+
+test('export JSON: segmente cu început, sfârșit și text', () => {
+  const o = JSON.parse(X.buildJson([{ s: 0, e: 2, t: 'a' }, { s: 2.5, e: 4, t: 'b' }]));
+  assert.equal(o.segments.length, 2);
+  assert.equal(o.segments[1].start, 2.5);
+  assert.equal(o.segments[0].text, 'a');
+  assert.ok(o.segments[0].end >= o.segments[0].start);
+});

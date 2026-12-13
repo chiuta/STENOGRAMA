@@ -13,7 +13,7 @@ Făcut cu Claude pentru Alexio, în spiritul „fără frontiere” / trade-free
 - Taie fiecare felie într-o **pauză**, ca să nu spargă cuvinte. Progresul se salvează în browser: poți opri și **relua** același fișier.
 - Editor în pagină: apeși pe un timp ca să asculți locul, corectezi textul direct.
 - Elimină frazele-fantomă tipice Whisper („Mulțumesc pentru vizionare”) și buclele de repetiții (opțional).
-- Export: **.txt** (cu sau fără marcaje de timp), **.srt**, **.vtt**, **.docx**, copiere în clipboard.
+- Export: **.txt** (cu sau fără marcaje de timp), **.srt**, **.vtt**, **.docx**, **.json**, copiere în clipboard.
 - Interfață în **română, engleză, franceză, germană, spaniolă, italiană și maghiară**; limba vorbită urmează limba interfeței, dar se poate schimba.
 - **PWA**: se instalează și rulează offline (aplicația și biblioteca; modelul rămâne în cache-ul browserului după prima descărcare).
 

@@ -697,7 +697,7 @@
 <script type="module" id="fff-imp">window.__fffImp=function(u){return import(u)};</script>
 <!--fff:compat:end-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: 'sha256-JQ/7Yhn7O+sKmuZN2xshEXzwwMvqVlo2OANl/JrM2lY=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-vWHbim3s1H2a9vHXn3euzx3Y89pxPijUk6Y75SCy83s='; connect-src 'self' blob: data: https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/ https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; media-src blob:; img-src 'self' data: blob:; manifest-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: 'sha256-JQ/7Yhn7O+sKmuZN2xshEXzwwMvqVlo2OANl/JrM2lY=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-/E2jX4618+LAg34Bb8EaV4yJ4sLOm7fBa4PG5vdbblg='; connect-src 'self' blob: data: https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/ https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; media-src blob:; img-src 'self' data: blob:; manifest-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -832,6 +832,7 @@ dialog .bar{justify-content:flex-end}
 <button id="dsrt" disabled>.srt</button>
 <button id="dvtt" disabled>.vtt</button>
 <button id="ddocx" disabled>.docx</button>
+<button id="djson" disabled>.json</button>
 </div>
 </section>
 <p class="mut"><span data-i18n="foot1"></span> <a href="https://huggingface.co/docs/transformers.js" rel="noopener noreferrer" target="_blank">transformers.js</a> <span data-i18n="foot2"></span></p>
@@ -1211,6 +1212,7 @@ function buildTxt(segs,withTs){
 }
 function cueEnd(segs,i){const g=segs[i],nx=segs[i+1];let e=g.e;if(e<=g.s)e=g.s+Math.max(1,g.t.length*0.06);if(nx&&e>nx.s&&nx.s>g.s)e=nx.s;return e}
 function buildSrt(segs){return segs.map((g,i)=>(i+1)+'\n'+fmtSrt(g.s)+' --> '+fmtSrt(cueEnd(segs,i))+'\n'+g.t+'\n').join('\n')}
+function buildJson(segs){return JSON.stringify({segments:segs.map((g,i)=>({start:+g.s.toFixed(3),end:+cueEnd(segs,i).toFixed(3),text:g.t}))},null,2)}
 function buildVtt(segs){return 'WEBVTT\n\n'+segs.map((g,i)=>fmtSrt(g.s,'.')+' --> '+fmtSrt(cueEnd(segs,i),'.')+'\n'+g.t+'\n').join('\n')}
 function xmlEsc(s){return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 let _crcT=null;
@@ -1348,7 +1350,7 @@ function renderAll(){$('list').textContent='';S.rows=[];S.segs.forEach((_,i)=>ad
 function upd(){
  const n=S.segs.length,w=S.segs.reduce((a,g)=>a+(g.t.trim()?g.t.trim().split(/\s+/).length:0),0);
  $('count').textContent=n?tr('count',n,w):tr('none');
- ['cp','dtxt','dsrt','dvtt','ddocx','clear'].forEach(i=>$(i).disabled=!n||(S.running&&i==='clear'));
+ ['cp','dtxt','dsrt','dvtt','ddocx','djson','clear'].forEach(i=>$(i).disabled=!n||(S.running&&i==='clear'));
 }
 let saveT=null;
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,600)}
@@ -1483,6 +1485,7 @@ function cur(){return S.segs.filter(g=>g.t.trim())}
 $('cp').onclick=async()=>{await copyText(buildTxt(cur(),$('withts').checked));msg(tr('txtCopied'))};
 $('dtxt').onclick=()=>dl(new Blob([buildTxt(cur(),$('withts').checked)],{type:'text/plain;charset=utf-8'}),baseName()+'.txt');
 $('dsrt').onclick=()=>dl(new Blob([buildSrt(cur())],{type:'application/x-subrip;charset=utf-8'}),baseName()+'.srt');
+$('djson').onclick=()=>dl(new Blob([buildJson(cur())],{type:'application/json;charset=utf-8'}),baseName()+'.json');
 $('dvtt').onclick=()=>dl(new Blob([buildVtt(cur())],{type:'text/vtt;charset=utf-8'}),baseName()+'.vtt');
 $('ddocx').onclick=()=>dl(buildDocx(cur(),tr('docTitle',baseName()),$('withts').checked),baseName()+'.docx');
 applyLang();
