@@ -697,7 +697,7 @@
 <script type="module" id="fff-imp">window.__fffImp=function(u){return import(u)};</script>
 <!--fff:compat:end-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: 'sha256-JQ/7Yhn7O+sKmuZN2xshEXzwwMvqVlo2OANl/JrM2lY=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-vWHbim3s1H2a9vHXn3euzx3Y89pxPijUk6Y75SCy83s='; connect-src 'self' blob: data: https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/ https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; media-src blob:; img-src 'self' data: blob:; manifest-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: 'sha256-JQ/7Yhn7O+sKmuZN2xshEXzwwMvqVlo2OANl/JrM2lY=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-SfIEhHenEuW0oRAepv+BJtXhFa40XkD+RW2W8QJpuU8='; connect-src 'self' blob: data: https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/ https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; media-src blob:; img-src 'self' data: blob:; manifest-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -720,7 +720,7 @@
 <meta name="twitter:description" content="Transcriere audio lungă, direct în browser. Fișierul tău nu pleacă din dispozitiv; doar modelul Whisper se descarcă o singură dată.">
 <meta name="twitter:image" content="https://stenograma.chiuta.ro/icon-512.png">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "STENOGRAMA", "description": "Transcriere audio lungă, direct în browser. Fișierul tău nu pleacă din dispozitiv; doar modelul Whisper se descarcă o singură dată.", "url": "https://stenograma.chiuta.ro/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "inLanguage": ["ro", "en", "fr", "de", "es", "it", "hu"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://github.com/chiuta/STENOGRAMA/blob/main/LICENSE", "image": "https://stenograma.chiuta.ro/icon-512.png", "author": {"@type": "Person", "name": "Alexandru-Ionuț Chiuță", "alternateName": "Alexio", "url": "https://chiuta.ro/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "STENOGRAMA", "description": "Transcriere audio lungă, direct în browser. Fișierul tău nu pleacă din dispozitiv; doar modelul Whisper se descarcă o singură dată.", "url": "https://stenograma.chiuta.ro/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "inLanguage": ["ro", "en", "fr", "de", "es", "it", "pt", "hu"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://github.com/chiuta/STENOGRAMA/blob/main/LICENSE", "image": "https://stenograma.chiuta.ro/icon-512.png", "author": {"@type": "Person", "name": "Alexandru-Ionuț Chiuță", "alternateName": "Alexio", "url": "https://chiuta.ro/"}}</script>
 <style>
 :root{--bg:#f6f5f1;--fg:#1c1b19;--mut:#6a665e;--card:#fff;--bd:#d9d5ca;--ac:#1f5f8b;--acf:#fff;--ok:#2d7a3e;--er:#b3261e;--cur:#fff3c4}
 @media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ecebe6;--mut:#a29e94;--card:#211f1c;--bd:#3a3732;--ac:#6fb1e0;--acf:#0d1b26;--ok:#7fcf92;--er:#ff8a80;--cur:#4a4217}}
@@ -772,7 +772,7 @@ dialog .bar{justify-content:flex-end}
 </head>
 <body>
 <main>
-<div class="top"><h1>STENOGRAMA</h1><label><span data-i18n="uiLang"></span><select id="ui"><option value="ro">Română</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="hu">Magyar</option></select></label></div>
+<div class="top"><h1>STENOGRAMA</h1><label><span data-i18n="uiLang"></span><select id="ui"><option value="ro">Română</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="hu">Magyar</option></select></label></div>
 <p class="sub" data-i18n="sub"></p>
 
 <section class="card" aria-labelledby="h1a">
@@ -805,6 +805,7 @@ dialog .bar{justify-content:flex-end}
 <option value="german">Deutsch</option>
 <option value="spanish">Español</option>
 <option value="italian">Italiano</option>
+<option value="portuguese">Português</option>
 <option value="hungarian">Magyar</option>
 </select></label>
 </div>
@@ -971,6 +972,27 @@ tooBig:"Questo formato va decodificato intero in memoria e il file pesa {0}. Con
 noDur:"Impossibile determinare la durata del file.",decFail:"Decodifica non riuscita a {0}",transc:"Trascrizione di {0} – {1} su {2}…",progEta:"Completato {0}% ({1} su {2}). Tempo rimanente: ~{3}.",
 stopped:"Fermato a {0}. Potrai continuare più tardi con lo stesso file.",done:"Fatto: {0} segmenti. Ascolta e correggi dove serve, poi esporta.",doneDrop:"Fatto: {0} segmenti ({1} frasi fantasma o ripetizioni rimosse). Ascolta e correggi dove serve, poi esporta.",
 partQ:"Esiste una trascrizione parziale{0}. Cosa vuoi fare?",partUntil:" fino a {0}",restart:"Ricomincia da capo",cont:"Continua da lì",finfo:"{0} — {1}, durata {2}",docTitle:"Trascrizione: {0}",uH:"h",uM:"min",uS:"s"},
+pt:{sub:"Transcrição de áudio longo diretamente no navegador. O ficheiro nunca sai do dispositivo; apenas o modelo Whisper é descarregado, uma única vez.",
+h1a:"1. Ficheiro de áudio",dropT:"Escolha ou largue aqui um ficheiro de áudio",dropInfo:"MP3 e WAV são lidos por partes (duração praticamente ilimitada). Outros formatos (M4A, OGG/Opus, MP4, FLAC) são descodificados por inteiro e funcionam bem até cerca de 90 minutos.",
+h2a:"2. Definições",lblModel:"Modelo",mTiny:"Rápido — tiny (~40 MB, qualidade baixa)",mBase:"Equilibrado — base (~80 MB)",mSmall:"Bom — small (~250 MB, recomendado)",mTurbo:"Muito bom — large-v3-turbo (~0,8 GB, apenas com WebGPU)",
+lblLang:"Idioma falado",auto:"Deteção automática",hallu:"Remover frases-fantasma típicas do Whisper (p. ex. «Obrigado por assistir») e repetições",
+go:"Iniciar a transcrição",stop:"Parar",clear:"Limpar a transcrição",errSum:"Detalhes do erro",errCopy:"Copiar detalhes para o suporte",
+h3a:"3. Transcrição",hint3:"Clique num tempo para ouvir esse ponto. O texto é editável; as exportações usam o texto corrigido.",
+withts:"Incluir marcas de tempo em .txt e .docx",cp:"Copiar o texto",foot1:"O Whisper funciona com",foot2:"(versão fixada, verificada por hash SHA-384 antes da importação). Com WebGPU costuma ser mais rápido do que o tempo real; no processador (WASM) pode demorar várias vezes a duração do áudio. Mantenha o separador aberto e o ecrã ligado enquanto trabalha.",
+uiLang:"Idioma da interface",ariaFile:"Ficheiro de áudio",ariaSegs:"Segmentos da transcrição",
+devGpu:"WebGPU disponível: será usada a placa gráfica (normalmente muito mais rápido).",devCpu:"WebGPU indisponível: a transcrição corre no processador (WASM), mais lenta.",devTurbo:" O modelo «large-v3-turbo» não funciona sem WebGPU; escolha «small».",
+none:"Ainda não há transcrição.",count:"{0} segmentos, {1} palavras",tsTitle:"Ouvir a partir daqui",segAria:"Texto do segmento em {0}",
+delQ:"Eliminar a transcrição atual (e a cópia guardada no navegador)?",cancel:"Cancelar",del:"Eliminar",deleted:"A transcrição foi eliminada.",
+savedPartial:"Existe uma transcrição parcial guardada (até {0}). Prima «Iniciar» para continuar ou recomeçar.",fileLoaded:"Ficheiro carregado. Escolha as definições e inicie a transcrição.",
+errPre:"Erro: {0}",hInt:" O hash da biblioteca não corresponde: não continue e comunique o problema.",hNet:" Verifique a ligação à internet: a biblioteca e o modelo são descarregados na primeira utilização.",hMem:" Memória insuficiente: escolha um modelo mais pequeno ou um ficheiro mais curto.",
+copiedDet:"Detalhes copiados.",txtCopied:"Texto copiado.",verLib:"A verificar a biblioteca Whisper (SHA-384)…",libFail:"Não foi possível descarregar a biblioteca (HTTP {0})",
+loadModel:"A carregar o modelo ({0})… é descarregado na primeira utilização.",devGpuN:"WebGPU",devCpuN:"processador",dlModel:"A descarregar o modelo… {0}% ({1} de {2})",initModel:"A inicializar o modelo…",
+gpuFail:"O WebGPU não arrancou ({0}); a mudar para o processador…",needGpu:"O modelo «large-v3-turbo» precisa de WebGPU, que não está disponível aqui. Escolha o modelo «small».",gpuTr:"O WebGPU falhou durante a transcrição; a mudar para o processador (mais lento)…",
+stopping:"A parar após a fatia atual… (o progresso fica guardado)",analyzing:"A analisar o ficheiro…",idxMp3:"A indexar os quadros MP3…",decFull:"A descodificar o ficheiro inteiro (pode demorar)…",
+tooBig:"Este formato de ficheiro tem de ser descodificado por inteiro na memória, e o ficheiro tem {0}. Converta-o para MP3 ou WAV (p. ex. com ffmpeg ou Audacity) e tente de novo.",
+noDur:"Não foi possível determinar a duração do ficheiro.",decFail:"A descodificação falhou em {0}",transc:"A transcrever {0} – {1} de {2}…",progEta:"Concluído {0}% ({1} de {2}). Tempo restante: ~{3}.",
+stopped:"Parado em {0}. Pode continuar mais tarde com o mesmo ficheiro.",done:"Concluído: {0} segmentos. Ouça e corrija onde for preciso, depois exporte.",doneDrop:"Concluído: {0} segmentos ({1} frases-fantasma ou repetições removidas). Ouça e corrija onde for preciso, depois exporte.",
+partQ:"Existe uma transcrição parcial{0}. O que pretende fazer?",partUntil:" até {0}",restart:"Recomeçar",cont:"Continuar a partir daí",finfo:"{0} — {1}, duração {2}",docTitle:"Transcrição: {0}",uH:"h",uM:"min",uS:"s"},
 hu:{sub:"Hosszú hangfelvételek átírása közvetlenül a böngészőben. A fájl nem hagyja el az eszközt; csak a Whisper modell töltődik le, egyszer.",
 h1a:"1. Hangfájl",dropT:"Válassz vagy húzz ide egy hangfájlt",dropInfo:"Az MP3 és a WAV darabonként olvasódik (gyakorlatilag korlátlan hosszúságig). A többi formátum (M4A, OGG/Opus, MP4, FLAC) egészben dekódolódik, kb. 90 percig jól működik.",
 h2a:"2. Beállítások",lblModel:"Modell",mTiny:"Gyors — tiny (~40 MB, gyenge minőség)",mBase:"Kiegyensúlyozott — base (~80 MB)",mSmall:"Jó — small (~250 MB, ajánlott)",mTurbo:"Nagyon jó — large-v3-turbo (~0,8 GB, csak WebGPU-val)",
@@ -993,7 +1015,7 @@ noDur:"A fájl hosszát nem sikerült megállapítani.",decFail:"A dekódolás s
 stopped:"Leállítva itt: {0}. Később folytathatod ugyanezzel a fájllal.",done:"Kész: {0} szakasz. Hallgasd meg és javítsd, ahol kell, majd exportálj.",doneDrop:"Kész: {0} szakasz ({1} szellemmondat vagy ismétlés eltávolítva). Hallgasd meg és javítsd, ahol kell, majd exportálj.",
 partQ:"Van részleges átirat{0}. Mit szeretnél tenni?",partUntil:" eddig: {0}",restart:"Újrakezdés",cont:"Folytatás onnan",finfo:"{0} — {1}, hossz: {2}",docTitle:"Átirat: {0}",uH:"ó",uM:"p",uS:"mp"}
 };
-const WLANG={ro:'romanian',en:'english',fr:'french',de:'german',es:'spanish',it:'italian',hu:'hungarian'};
+const WLANG={ro:'romanian',en:'english',fr:'french',de:'german',es:'spanish',it:'italian',pt:'portuguese',hu:'hungarian'};
 
 let LANG='ro';
 function tr(k){let s=(I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;for(let i=1;i<arguments.length;i++)s=s.split('{'+(i-1)+'}').join(arguments[i]);return s}

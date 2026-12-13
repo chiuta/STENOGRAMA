@@ -55,7 +55,7 @@ test('PWA, limbi, transcriere pe felii, export, offline', { timeout: 240000 }, a
     assert.equal(await pg.locator('#h1a').innerText(), '1. Fișier audio', 'merge offline');
     await ctx.setOffline(false);
     // limbi
-    for (const [l, exp] of [['en', '1. Audio file'], ['fr', '1. Fichier audio'], ['de', '1. Audiodatei'], ['es', '1. Archivo de audio'], ['it', '1. File audio'], ['hu', '1. Hangfájl'], ['ro', '1. Fișier audio']]) {
+    for (const [l, exp] of [['en', '1. Audio file'], ['fr', '1. Fichier audio'], ['de', '1. Audiodatei'], ['es', '1. Archivo de audio'], ['it', '1. File audio'], ['pt', '1. Ficheiro de áudio'], ['hu', '1. Hangfájl'], ['ro', '1. Fișier audio']]) {
       await pg.selectOption('#ui', l); assert.equal(await pg.locator('#h1a').innerText(), exp);
     }
     // transcriere pe felii

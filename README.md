@@ -14,8 +14,10 @@ Făcut cu Claude pentru Alexio, în spiritul „fără frontiere” / trade-free
 - Editor în pagină: apeși pe un timp ca să asculți locul, corectezi textul direct.
 - Elimină frazele-fantomă tipice Whisper („Mulțumesc pentru vizionare”) și buclele de repetiții (opțional).
 - Export: **.txt** (cu sau fără marcaje de timp), **.srt**, **.vtt**, **.docx**, copiere în clipboard.
-- Interfață în **română, engleză, franceză, germană, spaniolă, italiană și maghiară**; limba vorbită urmează limba interfeței, dar se poate schimba.
+- Interfață în **română, engleză, franceză, germană, spaniolă, italiană, portugheză și maghiară**; limba vorbită urmează limba interfeței, dar se poate schimba.
 - **PWA**: se instalează și rulează offline (aplicația și biblioteca; modelul rămâne în cache-ul browserului după prima descărcare).
+
+> **Notă despre traduceri:** pachetul de limbă portugheză (pt) este o traducere făcută de AI și **nu a fost revizuit de un vorbitor nativ**. Corecturile sunt binevenite. Verificat automat: aceleași chei și aceleași marcaje `{n}` ca în celelalte limbi; calitatea lingvistică, neverificată.
 
 ## Modele
 

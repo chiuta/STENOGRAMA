@@ -11,7 +11,7 @@ const dur = f => parseFloat(cp.execFileSync('ffprobe', ['-v', 'error', '-show_en
 
 test('i18n: aceleași chei și marcaje în toate limbile', () => {
   const ks = Object.keys(X.I18N.ro);
-  assert.deepEqual(Object.keys(X.I18N).sort(), ['de', 'en', 'es', 'fr', 'hu', 'it', 'ro']);
+  assert.deepEqual(Object.keys(X.I18N).sort(), ['de', 'en', 'es', 'fr', 'hu', 'it', 'pt', 'ro']);
   for (const l in X.I18N) {
     assert.deepEqual(Object.keys(X.I18N[l]).sort(), [...ks].sort(), l);
     for (const k of ks) assert.equal((X.I18N.ro[k].match(/\{\d\}/g) || []).sort().join(), (X.I18N[l][k].match(/\{\d\}/g) || []).sort().join(), l + ':' + k);
