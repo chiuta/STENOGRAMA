@@ -697,13 +697,30 @@
 <script type="module" id="fff-imp">window.__fffImp=function(u){return import(u)};</script>
 <!--fff:compat:end-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; connect-src 'self' https: blob: data:; worker-src 'self' blob: https://cdn.jsdelivr.net; media-src blob:; img-src 'self' data: blob:; manifest-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: 'sha256-JQ/7Yhn7O+sKmuZN2xshEXzwwMvqVlo2OANl/JrM2lY=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-vWHbim3s1H2a9vHXn3euzx3Y89pxPijUk6Y75SCy83s='; connect-src 'self' blob: data: https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/ https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; media-src blob:; img-src 'self' data: blob:; manifest-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#1f5f8b">
 <meta name="color-scheme" content="light dark">
 <title>STENOGRAMA</title>
+<meta name="description" content="Transcriere audio lungă, direct în browser. Fișierul tău nu pleacă din dispozitiv; doar modelul Whisper se descarcă o singură dată.">
+<link rel="canonical" href="https://stenograma.chiuta.ro/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="STENOGRAMA">
+<meta property="og:title" content="STENOGRAMA">
+<meta property="og:description" content="Transcriere audio lungă, direct în browser. Fișierul tău nu pleacă din dispozitiv; doar modelul Whisper se descarcă o singură dată.">
+<meta property="og:url" content="https://stenograma.chiuta.ro/">
+<meta property="og:image" content="https://stenograma.chiuta.ro/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:locale" content="ro_RO">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="STENOGRAMA">
+<meta name="twitter:description" content="Transcriere audio lungă, direct în browser. Fișierul tău nu pleacă din dispozitiv; doar modelul Whisper se descarcă o singură dată.">
+<meta name="twitter:image" content="https://stenograma.chiuta.ro/icon-512.png">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "STENOGRAMA", "description": "Transcriere audio lungă, direct în browser. Fișierul tău nu pleacă din dispozitiv; doar modelul Whisper se descarcă o singură dată.", "url": "https://stenograma.chiuta.ro/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "inLanguage": ["ro", "en", "fr", "de", "es", "it", "hu"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://github.com/chiuta/STENOGRAMA/blob/main/LICENSE", "image": "https://stenograma.chiuta.ro/icon-512.png", "author": {"@type": "Person", "name": "Alexandru-Ionuț Chiuță", "alternateName": "Alexio", "url": "https://chiuta.ro/"}}</script>
 <style>
 :root{--bg:#f6f5f1;--fg:#1c1b19;--mut:#6a665e;--card:#fff;--bd:#d9d5ca;--ac:#1f5f8b;--acf:#fff;--ok:#2d7a3e;--er:#b3261e;--cur:#fff3c4}
 @media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ecebe6;--mut:#a29e94;--card:#211f1c;--bd:#3a3732;--ac:#6fb1e0;--acf:#0d1b26;--ok:#7fcf92;--er:#ff8a80;--cur:#4a4217}}
@@ -981,8 +998,12 @@ const WLANG={ro:'romanian',en:'english',fr:'french',de:'german',es:'spanish',it:
 let LANG='ro';
 function tr(k){let s=(I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;for(let i=1;i<arguments.length;i++)s=s.split('{'+(i-1)+'}').join(arguments[i]);return s}
 const SR=16000;
-const TF_URL='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/transformers.min.js';
+const TF_BASE='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/';
+const TF_URL=TF_BASE+'transformers.min.js';
 const TF_SRI='sha384-ypqDKlGaciPzMZFxk0iPx9blYGxbZIWTqZX7f6BuiicO9rTfnXfprLBev5KE5OfK';
+/* Motorul ONNX (încărcătorul .mjs și binarul .wasm) din același pachet npm fixat: verificate la fel, apoi folosite din memorie. */
+const ORT_MJS_SRI='sha384-7GJqH5vc83Yt7VHwrMXTM8bNCrt/e/8eCtok8zlB2u5dwqmhzSakzCkQWrfYGRN4';
+const ORT_WASM_SRI='sha384-u/bDsx39c+wt0LbHmOCydxt4fyiig3118hQgOTfOvrfkgScM4hRo2IwTtlxyoI02';
 const MODELS={
  tiny:{wasm:'Xenova/whisper-tiny',gpu:'onnx-community/whisper-tiny',gd:{encoder_model:'fp32',decoder_model_merged:'q4'}},
  base:{wasm:'Xenova/whisper-base',gpu:'onnx-community/whisper-base',gd:{encoder_model:'fp32',decoder_model_merged:'q4'}},
@@ -1344,14 +1365,18 @@ $('player').addEventListener('timeupdate',()=>{
 $('clear').onclick=async()=>{if(S.running||!S.segs.length)return;const k=await ask(tr('delQ'),[tr('cancel'),tr('del')]);if(k===1){if(S.file)store.del(fkey());resetList();msg(tr('deleted'))}};
 
 /* motor */
+async function verifiedBlob(url,sri,type){
+ const r=await fetch(url,{integrity:sri,mode:'cors',credentials:'omit'});
+ if(!r.ok)throw new Error(tr('libFail',r.status));
+ return URL.createObjectURL(new Blob([await r.arrayBuffer()],{type}));
+}
 async function loadTF(){
  if(S.tf)return S.tf;
  msg(tr('verLib'));
- const r=await fetch(TF_URL,{integrity:TF_SRI,mode:'cors'});
- if(!r.ok)throw new Error(tr('libFail',r.status));
- await r.arrayBuffer();
- const tf=await $fffImp(TF_URL);
+ /* Se execută exact octeții verificați (URL blob:), nu o a doua descărcare de la CDN, care nu ar mai fi verificată. */
+ const tf=await $fffImp(await verifiedBlob(TF_URL,TF_SRI,'text/javascript'));
  tf.env.allowLocalModels=false;
+ tf.env.backends.onnx.wasm.wasmPaths={mjs:await verifiedBlob(TF_BASE+'ort-wasm-simd-threaded.jsep.mjs',ORT_MJS_SRI,'text/javascript'),wasm:await verifiedBlob(TF_BASE+'ort-wasm-simd-threaded.jsep.wasm',ORT_WASM_SRI,'application/wasm')};
  S.tf=tf;return tf;
 }
 async function gpuUsable(){

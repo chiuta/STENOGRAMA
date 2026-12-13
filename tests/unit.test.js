@@ -85,3 +85,16 @@ test('exporturi: SRT, VTT, TXT, DOCX valid', async () => {
 });
 
 test('fmtDur respectă limba', () => { assert.match(X.fmtDur(3725), /^1 h 02 min$/); });
+
+test('CSP: fără unsafe-inline, fiecare script inline are hash-ul în script-src, CDN-ul nu poate servi scripturi', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/)[1];
+  const ss = csp.match(/script-src([^;]*)/)[1];
+  assert.ok(!/unsafe-inline/.test(ss) && !/https?:/.test(ss), ss);
+  assert.ok(!/connect-src[^;]*\shttps:(\s|;|$)/.test(csp), 'connect-src nu permite orice gazdă https');
+  const want = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter(m => !/\bsrc=/.test(m[1]) && !/type="application\/(ld\+)?json"/.test(m[1]))
+    .map(m => "'sha256-" + require('crypto').createHash('sha256').update(m[2], 'utf8').digest('base64') + "'");
+  assert.ok(want.length >= 3);
+  for (const h of want) assert.ok(ss.includes(h), 'lipsește din CSP ' + h + ' (după orice modificare de script inline, recalculează hash-urile)');
+  assert.equal((ss.match(/'sha256-/g) || []).length, new Set(want).size);
+});

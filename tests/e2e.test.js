@@ -6,7 +6,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), cp = requi
 const { serve } = require('./serve');
 const { chromium } = require('playwright');
 
-const MOCK = `export const env={};
+const MOCK = `export const env={backends:{onnx:{wasm:{}}}};window.__env=env;
 export async function pipeline(task,id,opts){
   window.__loaded=[id,opts.device];
   opts.progress_callback&&opts.progress_callback({status:'progress',file:'x',loaded:5e6,total:1e7});
@@ -20,7 +20,12 @@ for (const f of ['index.html', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'ico
 const sri = 'sha384-' + crypto.createHash('sha384').update(MOCK).digest('base64');
 let html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
 assert.match(html, /const TF_SRI='sha384-[^']+'/);
-fs.writeFileSync(path.join(site, 'index.html'), html.replace(/const TF_SRI='[^']+'/, `const TF_SRI='${sri}'`));
+assert.match(html, /const ORT_MJS_SRI='sha384-[^']+'/); assert.match(html, /const ORT_WASM_SRI='sha384-[^']+'/);
+const patched = html.replace(/const (TF|ORT_MJS|ORT_WASM)_SRI='[^']+'/g, (m, k) => `const ${k}_SRI='${sri}'`);
+// CSP fără 'unsafe-inline': hash-ul scriptului modificat de test trebuie recalculat
+const oldBlock = html.match(/<script>(?:(?!<\/script>)[\s\S])*const TF_SRI=[\s\S]*?<\/script>/)[0], newBlock = patched.slice(patched.indexOf(oldBlock.slice(0, 40)), patched.indexOf(oldBlock.slice(0, 40)) + oldBlock.length);
+const h = s => "'sha256-" + crypto.createHash('sha256').update(s.replace(/^<script>|<\/script>$/g, ''), 'utf8').digest('base64') + "'";
+fs.writeFileSync(path.join(site, 'index.html'), patched.replace(h(oldBlock), h(newBlock)));
 cp.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'aevalsrc=0.3*sin(2*PI*220*t)*(0.5+0.5*sin(2*PI*3*t)):s=44100:d=300', '-ac', '1', '-b:a', '96k', path.join(tmp, 'clip.mp3')]);
 
 async function status(pg, pred, tries = 240) {
@@ -34,7 +39,8 @@ test('PWA, limbi, transcriere pe felii, export, offline', { timeout: 240000 }, a
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
   try {
     const ctx = await browser.newContext({ locale: 'ro-RO', acceptDownloads: true });
-    await ctx.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ status: 200, body: MOCK, headers: { 'content-type': 'text/javascript', 'access-control-allow-origin': '*' } }));
+    const cdn = [];
+    await ctx.route('https://cdn.jsdelivr.net/**', r => { cdn.push(r.request().resourceType() + ' ' + new URL(r.request().url()).pathname); return r.fulfill({ status: 200, body: MOCK, headers: { 'content-type': 'text/javascript', 'access-control-allow-origin': '*' } }); });
     const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', e => errs.push(String(e)));
     await pg.goto(base);
@@ -65,6 +71,10 @@ test('PWA, limbi, transcriere pe felii, export, offline', { timeout: 240000 }, a
       const [d] = await Promise.all([pg.waitForEvent('download'), pg.click(id)]);
       assert.ok(d.suggestedFilename().endsWith(ext)); const p = await d.path(); assert.ok(fs.statSync(p).size > 50);
     }
+    // biblioteca și motorul ONNX: doar descărcări verificate (fetch cu integrity), executate din blob:, niciodată a doua oară direct de la CDN
+    assert.ok(cdn.length >= 3 && cdn.every(x => x.startsWith('fetch ')), 'CDN: doar fetch verificat, fără <script>/import direct: ' + JSON.stringify(cdn));
+    const wp = await pg.evaluate(() => window.__env.backends.onnx.wasm.wasmPaths);
+    assert.ok(wp && /^blob:/.test(wp.mjs) && /^blob:/.test(wp.wasm), 'motorul ONNX se încarcă din octeții verificați: ' + JSON.stringify(wp));
     assert.deepEqual(errs, []);
   } finally { await browser.close(); srv.close(); }
 });
