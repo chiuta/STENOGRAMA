@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "slug": "stenograma",
+  "name": "STENOGRAMA",
+  "version": "",
+  "updated": "",
+  "description": "Transcriere audio lungă, direct în browser. Fișierul tău nu pleacă din dispozitiv; doar modelul Whisper se descarcă o singură dată.",
+  "egress": [
+    {
+      "host": "*.hf.co",
+      "via": [
+        "csp:connect-src"
+      ]
+    },
+    {
+      "host": "*.huggingface.co",
+      "via": [
+        "csp:connect-src"
+      ]
+    },
+    {
+      "host": "cdn.jsdelivr.net",
+      "via": [
+        "csp:connect-src"
+      ]
+    },
+    {
+      "host": "huggingface.co",
+      "via": [
+        "csp:connect-src"
+      ]
+    }
+  ],
+  "permissions": [
+    "clipboard",
+    "serviceWorker",
+    "localStorage",
+    "Web Crypto",
+    "WebGPU"
+  ],
+  "storageKeys": [],
+  "sizeBytes": 345929,
+  "sha256": "a30a42a81df3fd596447eb0b32fa00e2ef607b887c4d87458e51560a243e74a0",
+  "csp": {
+    "present": true,
+    "directives": {
+      "default-src": "'none'",
+      "script-src": "'self' 'wasm-unsafe-eval' blob: sha256×5",
+      "connect-src": "'self' blob: data: https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/ https://huggingface.co https://*.huggingface.co https://*.hf.co",
+      "worker-src": "'self' blob:",
+      "media-src": "blob:",
+      "img-src": "'self' data: blob:",
+      "manifest-src": "'self'",
+      "style-src": "'unsafe-inline'",
+      "base-uri": "'none'",
+      "form-action": "'none'"
+    },
+    "scriptInline": "hash",
+    "connect": "'self' blob: data: https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/ https://huggingface.co https://*.huggingface.co https://*.hf.co"
+  },
+  "features": {
+    "export": true,
+    "import": true,
+    "i18n": [
+      "ro",
+      "en",
+      "fr",
+      "it",
+      "es",
+      "pt",
+      "hu",
+      "de"
+    ],
+    "pwa": {
+      "manifest": true,
+      "serviceWorker": true
+    },
+    "modules": [
+      "core",
+      "label",
+      "quality",
+      "bundle"
+    ]
+  },
+  "kit": {
+    "version": "1.8.3",
+    "modules": [
+      "core",
+      "label",
+      "quality",
+      "bundle"
+    ]
+  },
+  "selfSerializing": false,
+  "quality": {
+    "scores": {
+      "perf": 69,
+      "a11y": 96,
+      "bp": 100,
+      "seo": 100
+    },
+    "date": "2026-12-18",
+    "tool": "Lighthouse 12.8.2",
+    "note": "emulare mobil, rețea 4G încetinită, server local fără compresie"
+  }
+}
