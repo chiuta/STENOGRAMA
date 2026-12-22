@@ -39,13 +39,13 @@
     "WebGPU"
   ],
   "storageKeys": [],
-  "sizeBytes": 347545,
-  "sha256": "636ab3071032fc6431ca68e50af6e492694adb0c66021bd941ee0ac2e53fa7f8",
+  "sizeBytes": 349983,
+  "sha256": "24b67d411241cf65ed0c98c9c5da870182b46fb58456b9ccb095a5064a48eb0c",
   "csp": {
     "present": true,
     "directives": {
       "default-src": "'none'",
-      "script-src": "'self' 'wasm-unsafe-eval' blob: sha256×5",
+      "script-src": "'self' 'wasm-unsafe-eval' blob: sha256×6",
       "connect-src": "'self' blob: data: https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/ https://huggingface.co https://*.huggingface.co https://*.hf.co",
       "worker-src": "'self' blob:",
       "media-src": "blob:",
