@@ -39,8 +39,8 @@
     "WebGPU"
   ],
   "storageKeys": [],
-  "sizeBytes": 349983,
-  "sha256": "24b67d411241cf65ed0c98c9c5da870182b46fb58456b9ccb095a5064a48eb0c",
+  "sizeBytes": 349976,
+  "sha256": "a8bdf0e2173b5635ee8391e169538f6ed83a2f6ef14f53af64c33f3eba868e69",
   "csp": {
     "present": true,
     "directives": {
