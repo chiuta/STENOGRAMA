@@ -2,8 +2,8 @@
   "schema": 1,
   "slug": "stenograma",
   "name": "STENOGRAMA",
-  "version": "",
-  "updated": "",
+  "version": "1.1.0",
+  "updated": "2026-12-26",
   "description": "Transcriere audio lungă, direct în browser. Fișierul tău nu pleacă din dispozitiv; doar modelul Whisper se descarcă o singură dată.",
   "egress": [
     {
@@ -39,8 +39,8 @@
     "WebGPU"
   ],
   "storageKeys": [],
-  "sizeBytes": 349976,
-  "sha256": "a8bdf0e2173b5635ee8391e169538f6ed83a2f6ef14f53af64c33f3eba868e69",
+  "sizeBytes": 354047,
+  "sha256": "fa242d27ed0b5190c4fb3cb4ee922b6107a2bbc96f7ddfd11a9c4875e0bdf568",
   "csp": {
     "present": true,
     "directives": {

@@ -1,5 +1,7 @@
 # STENOGRAMA
 
+**Versiune:** 1.1.0 · **Ultima actualizare:** 2026-12-26
+
 Transcriere audio lungă, direct în browser. Un singur fișier HTML, fără cont, fără server, fără watermark. Fișierul tău audio nu pleacă din dispozitiv; doar modelul Whisper se descarcă o singură dată.
 
 Făcut cu Claude pentru Alexio, în spiritul „fără frontiere” / trade-free.
@@ -15,7 +17,7 @@ Făcut cu Claude pentru Alexio, în spiritul „fără frontiere” / trade-free
 - Elimină frazele-fantomă tipice Whisper („Mulțumesc pentru vizionare”) și buclele de repetiții (opțional).
 - Export: **.txt** (cu sau fără marcaje de timp), **.srt**, **.vtt**, **.docx**, copiere în clipboard.
 - Interfață în **română, engleză, franceză, germană, spaniolă, italiană, portugheză și maghiară**; limba vorbită urmează limba interfeței, dar se poate schimba.
-- **PWA**: se instalează și rulează offline (aplicația și biblioteca; modelul rămâne în cache-ul browserului după prima descărcare).
+- **PWA**: se instalează și rulează offline (aplicația și biblioteca; modelul rămâne în cache-ul browserului după prima descărcare); când apare o versiune nouă, o bară din pagină oferă „Actualizează” (reîncărcare doar la apăsare).
 
 > **Notă despre traduceri:** pachetul de limbă portugheză (pt) este o traducere făcută de AI și **nu a fost revizuit de un vorbitor nativ**. Corecturile sunt binevenite. Verificat automat: aceleași chei și aceleași marcaje `{n}` ca în celelalte limbi; calitatea lingvistică, neverificată.
 

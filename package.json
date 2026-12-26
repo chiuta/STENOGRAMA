@@ -1,6 +1,6 @@
 {
   "name": "stenograma",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Transcriere audio lungă, local în browser (Whisper). Un singur fișier HTML.",
   "license": "Apache-2.0",
