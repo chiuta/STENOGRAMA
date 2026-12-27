@@ -2,6 +2,11 @@
 
 Format: SemVer MAJOR.MINOR.PATCH. Date: AAAA-LL-ZZ.
 
+## 1.1.1 — 2026-12-27
+
+- Reluarea nu mai șterge transcrierea: done se păstrează per fișier și se șterge doar la «De la zero»
+- fff-kit 1.8.5: bara de zoom nu mai acoperă controale; anularea importului și sincronizarea nu mai pierd date.
+
 ## 1.1.0 — 2026-12-26
 
 - Versiunea este afișată în subsol și declarată în pagină (`application-version`, `last-updated`); în `app.json`, versiunea și data nu mai sunt goale.

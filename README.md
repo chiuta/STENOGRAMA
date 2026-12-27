@@ -1,6 +1,6 @@
 # STENOGRAMA
 
-**Versiune:** 1.1.0 · **Ultima actualizare:** 2026-12-26
+**Versiune:** 1.1.1 · **Ultima actualizare:** 2026-12-27
 
 Transcriere audio lungă, direct în browser. Un singur fișier HTML, fără cont, fără server, fără watermark. Fișierul tău audio nu pleacă din dispozitiv; doar modelul Whisper se descarcă o singură dată.
 
