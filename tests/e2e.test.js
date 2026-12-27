@@ -75,6 +75,14 @@ test('PWA, limbi, transcriere pe felii, export, offline', { timeout: 240000 }, a
     assert.ok(cdn.length >= 3 && cdn.every(x => x.startsWith('fetch ')), 'CDN: doar fetch verificat, fără <script>/import direct: ' + JSON.stringify(cdn));
     const wp = await pg.evaluate(() => window.__env.backends.onnx.wasm.wasmPaths);
     assert.ok(wp && /^blob:/.test(wp.mjs) && /^blob:/.test(wp.wasm), 'motorul ONNX se încarcă din octeții verificați: ' + JSON.stringify(wp));
+    // reîncărcare + corectură + «Continuă de acolo»: transcrierea și textul corectat rămân
+    await pg.reload(); await pg.selectOption('#ui', 'ro'); await pg.setInputFiles('#file', path.join(tmp, 'clip.mp3'));
+    const n = await pg.locator('.seg').count();
+    await pg.locator('.seg .tx').first().fill('Text corectat'); await new Promise(r => setTimeout(r, 1000));
+    await pg.click('#go'); await pg.locator('#dlgb button').last().click();
+    await status(pg, t => t.startsWith('Gata:'));
+    assert.equal(await pg.locator('.seg .tx').first().innerText(), 'Text corectat');
+    assert.equal(await pg.locator('.seg').count(), n);
     assert.deepEqual(errs, []);
   } finally { await browser.close(); srv.close(); }
 });

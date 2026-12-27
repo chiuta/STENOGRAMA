@@ -3234,7 +3234,7 @@ html.fff-donate #tf-donate:not(.tf-on){opacity:0;visibility:hidden;pointer-event
 <script type="module" id="fff-imp">window.__fffImp=function(u){return import(u)};</script>
 <!--fff:compat:end-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: 'sha256-RB0/yUMidIgW8D0CgMVzwQ9hppG/jN+UN/9BaLGlHIY=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-k8h5VguCRw6YQSTxw8ODioCHV0MKof5fKDdkCt7szgo=' 'sha256-JQ/7Yhn7O+sKmuZN2xshEXzwwMvqVlo2OANl/JrM2lY=' 'sha256-oYISwcu9ke0o6TuUMNjPJxQw8w6LC6/kQwqsZ5NKdh0=' 'sha256-SfIEhHenEuW0oRAepv+BJtXhFa40XkD+RW2W8QJpuU8='; connect-src 'self' blob: data: https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/ https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; media-src blob:; img-src 'self' data: blob:; manifest-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob: 'sha256-RB0/yUMidIgW8D0CgMVzwQ9hppG/jN+UN/9BaLGlHIY=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-k8h5VguCRw6YQSTxw8ODioCHV0MKof5fKDdkCt7szgo=' 'sha256-JQ/7Yhn7O+sKmuZN2xshEXzwwMvqVlo2OANl/JrM2lY=' 'sha256-oYISwcu9ke0o6TuUMNjPJxQw8w6LC6/kQwqsZ5NKdh0=' 'sha256-NJxj+SmT4L0lzAzbdO+65mNk3Ve4zT7Xw2EvW2a0oVs='; connect-src 'self' blob: data: https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/ https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; media-src blob:; img-src 'self' data: blob:; manifest-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -3818,7 +3818,7 @@ function buildDocx(segs,title,withTs){
 /* ===== Interfața ===== */
 if(typeof document!=='undefined'){(function(){
 const $=id=>document.getElementById(id);
-const S={file:null,src:null,segs:[],dur:0,running:false,cancel:false,asr:null,asrKey:'',dev:'wasm',url:null,tf:null,gpuOK:null,rows:[],curIdx:-1};
+const S={file:null,src:null,segs:[],done:0,dur:0,running:false,cancel:false,asr:null,asrKey:'',dev:'wasm',url:null,tf:null,gpuOK:null,rows:[],curIdx:-1};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
 function msg(t,err){const s=$('status');s.textContent=t;s.className=err?'er':''}
@@ -3885,14 +3885,15 @@ $('file').onchange=e=>{if(e.target.files[0])setFile(e.target.files[0])};
 function fkey(){return 'stenograma:t:'+S.file.name+'|'+S.file.size+'|'+S.file.lastModified}
 function setFile(f){
  if(S.running)return;
- S.file=f;S.src=null;S.dur=0;
+ if(saveT){clearTimeout(saveT);saveNow()}
+ S.file=f;S.src=null;S.dur=0;S.done=0;$('prog').value=0;$('prog').hidden=true;
  if(S.url)URL.revokeObjectURL(S.url);
  S.url=URL.createObjectURL(f);const p=$('player');p.src=S.url;p.hidden=false;
  $('finfo').textContent=f.name+' — '+fmtMB(f.size);
  $('go').disabled=false;
  resetList();
  const sv=store.get(fkey());
- if(sv){try{const o=JSON.parse(sv);if(o.segs&&o.segs.length){S.segs=o.segs;renderAll();msg(tr('savedPartial',fmtT(o.done||0)))}}catch(e){}}
+ if(sv){try{const o=JSON.parse(sv);if(o.segs&&o.segs.length){S.segs=o.segs;S.done=o.done||0;renderAll();msg(tr('savedPartial',fmtT(S.done)))}}catch(e){}}
  else msg(tr('fileLoaded'));
  $('errbox').hidden=true;
 }
@@ -3916,6 +3917,7 @@ function upd(){
 let saveT=null;
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,600)}
 function saveNow(){
+ saveT=null;
  if(!S.file)return;
  const s=JSON.stringify({segs:S.segs,done:S.done||0});
  if(s.length<3e6)store.set(fkey(),s);
@@ -3925,7 +3927,7 @@ $('player').addEventListener('timeupdate',()=>{
  while(lo<=hi){const m=(lo+hi)>>1;if(S.segs[m].s<=t){idx=m;lo=m+1}else hi=m-1}
  if(idx!==S.curIdx){if(S.rows[S.curIdx])S.rows[S.curIdx].classList.remove('cur');S.curIdx=idx;if(S.rows[idx]){S.rows[idx].classList.add('cur');if(!S.running&&document.activeElement.className!=='tx'){const l=$('list'),r=S.rows[idx];if(r.offsetTop<l.scrollTop||r.offsetTop+r.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTop=r.offsetTop-40}}}
 });
-$('clear').onclick=async()=>{if(S.running||!S.segs.length)return;const k=await ask(tr('delQ'),[tr('cancel'),tr('del')]);if(k===1){if(S.file)store.del(fkey());resetList();msg(tr('deleted'))}};
+$('clear').onclick=async()=>{if(S.running||!S.segs.length)return;const k=await ask(tr('delQ'),[tr('cancel'),tr('del')]);if(k===1){if(S.file)store.del(fkey());clearTimeout(saveT);saveT=null;resetList();S.done=0;msg(tr('deleted'))}};
 
 /* motor */
 async function verifiedBlob(url,sri,type){
@@ -3992,9 +3994,9 @@ $('go').onclick=async()=>{
  const mk=$('model').value,lang=$('lang').value,filt=$('hallu').checked;
  let pos=0;
  if(S.segs.length){
-  const done=(()=>{try{return JSON.parse(store.get(fkey())||'{}').done||0}catch(e){return 0}})();
+  const done=S.done||S.segs[S.segs.length-1].e||0;
   const k=await ask(tr('partQ',done?tr('partUntil',fmtT(done)):''),[tr('restart'),tr('cont')]);
-  if(k===1&&done>0)pos=done;else{resetList();store.del(fkey())}
+  if(k===0){clearTimeout(saveT);saveT=null;resetList();S.done=0;store.del(fkey())}else if(k===1)pos=done;else return;
  }
  busy(true);S.cancel=false;await lock();
  $('prog').hidden=false;$('prog').value=0;
